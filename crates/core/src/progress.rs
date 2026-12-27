@@ -377,7 +377,7 @@ fn path() -> std::path::PathBuf {
     home().join(".space_explorers.json")
 }
 
-/// All profiles (the old single-profile file is picked up once). Not available on wasm.
+/// All profiles (the old single-profile file is picked up once). In the browser: localStorage.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn load_book() -> Book {
     let read = |p: std::path::PathBuf| std::fs::read_to_string(p).ok().and_then(|s| Book::from_json(&s));
@@ -391,14 +391,25 @@ pub fn save_book(b: &Book) {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+const KEY: &str = "space_explorers";
+#[cfg(target_arch = "wasm32")]
+pub fn load_book() -> Book {
+    crate::platform::storage::get(KEY).and_then(|s| Book::from_json(&s)).unwrap_or_default()
+}
+#[cfg(target_arch = "wasm32")]
+pub fn save_book(b: &Book) {
+    if let Ok(s) = serde_json::to_string(b) {
+        crate::platform::storage::set(KEY, &s);
+    }
+}
+
 /// The active profile (a fresh one if missing or unreadable).
-#[cfg(not(target_arch = "wasm32"))]
 pub fn load() -> Profile {
     load_book().current().clone()
 }
 
 /// Save the active profile into its slot of the book.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn save(p: &Profile) {
     let mut b = load_book();
     let i = b.active.min(b.profiles.len() - 1);

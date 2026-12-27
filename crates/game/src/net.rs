@@ -189,9 +189,11 @@ pub fn local_ip() -> IpAddr {
 }
 
 fn random_u64() -> u64 {
-    let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(1);
+    let t = ja_core::platform::now_nanos();
     // splitmix64: the clock alone is too regular
-    let mut z = t ^ (std::process::id() as u64).rotate_left(32);
+    #[cfg(not(target_arch = "wasm32"))]
+    let t = t ^ (std::process::id() as u64).rotate_left(32);
+    let mut z = t;
     z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
     z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
     z ^ (z >> 31)

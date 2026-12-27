@@ -1,0 +1,6 @@
+.git
+target
+dist
+.tools
+.vercel
+node_modules

@@ -319,9 +319,25 @@ impl Content {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+mod files {
+    use std::path::{Path, PathBuf};
+    pub fn read(p: &Path) -> std::io::Result<String> {
+        std::fs::read_to_string(p)
+    }
+    pub fn exists(p: &Path) -> bool {
+        p.exists()
+    }
+    pub fn list(dir: &Path) -> Vec<PathBuf> {
+        std::fs::read_dir(dir).map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "json")).collect()).unwrap_or_default()
+    }
+}
+#[cfg(target_arch = "wasm32")]
+use crate::platform::bundled as files;
+
 fn read<T: serde::de::DeserializeOwned>(path: &Path, errs: &mut Vec<ContentError>) -> Option<T> {
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let s = match std::fs::read_to_string(path) {
+    let s = match files::read(path) {
         Ok(s) => s,
         Err(e) => {
             errs.push(ContentError { file: name, key: "-".into(), problem: format!("can't read: {e}") });
@@ -343,7 +359,7 @@ pub fn load(dir: &Path) -> Result<Content, Vec<ContentError>> {
     let mut c = Content::default();
     let opt = |name: &str| {
         let p = dir.join(name);
-        p.exists().then_some(p)
+        files::exists(&p).then_some(p)
     };
     if let Some(p) = opt("ui.json") {
         // part B's file: { "draft", "note", "texts": { key: {ru, kk, en} } }
@@ -370,8 +386,8 @@ pub fn load(dir: &Path) -> Result<Content, Vec<ContentError>> {
         c.shop = read(&p, &mut errs);
     }
     // folders: every *.json inside, sorted by name
-    let files = |sub: &str| -> Vec<std::path::PathBuf> {
-        let mut v: Vec<_> = std::fs::read_dir(dir.join(sub)).map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "json")).collect()).unwrap_or_default();
+    let in_folder = |sub: &str| -> Vec<std::path::PathBuf> {
+        let mut v = files::list(&dir.join(sub));
         v.sort();
         v
     };
@@ -381,18 +397,18 @@ pub fn load(dir: &Path) -> Result<Content, Vec<ContentError>> {
         #[serde(default)]
         days: Vec<Day>,
     }
-    for p in files("missions") {
+    for p in in_folder("missions") {
         if let Some(m) = read::<Missions>(&p, &mut errs) {
             c.tasks.extend(m.tasks);
             c.days.extend(m.days);
         }
     }
-    for p in files("dialogs") {
+    for p in in_folder("dialogs") {
         if let Some(d) = read::<Vec<Dialog>>(&p, &mut errs) {
             c.dialogs.extend(d);
         }
     }
-    for p in files("planets") {
+    for p in in_folder("planets") {
         if let Some(pl) = read::<Planet>(&p, &mut errs) {
             c.planets.push(pl);
         }

@@ -6,3 +6,8 @@ node_modules/
 .claude/
 /target
 /dist
+.tools/
+.vercel
+
+.vercel
+.env*

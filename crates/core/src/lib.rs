@@ -24,6 +24,7 @@ pub mod i18n;
 pub mod landing;
 pub mod minigame;
 pub mod physics;
+pub mod platform;
 pub mod progress;
 pub mod role;
 pub mod rng;

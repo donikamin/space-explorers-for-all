@@ -66,7 +66,8 @@ fn set_fullscreen(w: &mut Window, on: bool) {
 }
 
 fn apply_window(prof: Res<Prof>, mut win: Query<&mut Window, With<PrimaryWindow>>) {
-    if prof.0.fullscreen {
+    // a browser only allows fullscreen after a click
+    if prof.0.fullscreen && !cfg!(target_arch = "wasm32") {
         if let Ok(mut w) = win.single_mut() {
             set_fullscreen(&mut w, true);
         }

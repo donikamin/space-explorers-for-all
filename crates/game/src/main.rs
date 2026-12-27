@@ -158,6 +158,9 @@ fn main() {
                         title: "SPACE EXPLORERS — NASA Space Apps 2026".into(),
                         resolution: WindowResolution::new(1280.0, 760.0),
                         present_mode: PresentMode::AutoVsync,
+                        // browser build: draw into the page's canvas (ignored on desktop)
+                        canvas: Some("#game".into()),
+                        fit_canvas_to_parent: true,
                         ..default()
                     }),
                     ..default()
@@ -186,6 +189,9 @@ fn main() {
 /// Finds `assets/` next to the executable (release archive), inside a macOS .app bundle,
 /// or at the workspace root (cargo run).
 pub fn assets_dir() -> String {
+    if cfg!(target_arch = "wasm32") {
+        return "assets".into();
+    }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             for p in [dir.join("assets"), dir.join("../Resources/assets")] {
@@ -229,7 +235,7 @@ fn start_mission(mut commands: Commands, mut setup: ResMut<Setup>, prof: Res<Pro
         commands.remove_resource::<net::NetStart>();
         return;
     }
-    let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(7);
+    let seed = ja_core::platform::now_nanos();
     let cfg = MissionConfig { map: setup.map, cadet: prof.0.cadet, coop: setup.coop, live: setup.live, seed };
     save::begin(&mut commands, &mut setup, resume.0, cfg, &sky.weather, net.crew());
 }

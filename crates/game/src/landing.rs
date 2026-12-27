@@ -105,7 +105,7 @@ fn leave(mut commands: Commands, q: Query<Entity, Or<(With<Overlay>, With<Scene>
 }
 
 fn seed() -> u64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(9)
+    ja_core::platform::now_nanos()
 }
 
 #[allow(clippy::too_many_arguments)]

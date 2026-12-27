@@ -43,7 +43,12 @@ pub(super) fn main_menu(p: &mut ChildSpawnerCommands, art: &Art, prof: &Prof, mu
             }
             c.spawn(kit::row(12.0)).with_children(|r| {
                 kit::tile(r, art, Action::Go(AppState::Expedition), 1, "rocket", tr(l, "menu.start"), 200.0, Color::srgb(0.9, 0.42, 0.22));
-                kit::tile(r, art, Action::Go(AppState::Lobby), 2, "satellite", tr(l, "menu.network"), 140.0, Color::srgb(0.2, 0.6, 0.55));
+                // browsers have no UDP: the encyclopedia takes the place of the network game there
+                if cfg!(target_arch = "wasm32") {
+                    kit::tile(r, art, Action::Go(AppState::Encyclopedia), 2, "planet", tr(l, "menu.encyclopedia"), 176.0, Color::srgb(0.3, 0.35, 0.7));
+                } else {
+                    kit::tile(r, art, Action::Go(AppState::Lobby), 2, "satellite", tr(l, "menu.network"), 140.0, Color::srgb(0.2, 0.6, 0.55));
+                }
                 kit::tile(r, art, Action::Go(AppState::ProfilePage), 3, prof.0.role.icon(), tr(l, "menu.profile"), 140.0, kit::C_PANEL);
                 kit::tile(r, art, Action::Go(AppState::Shop), 4, "shop", tr(l, "menu.shop"), 120.0, kit::C_PANEL);
             });
@@ -53,14 +58,18 @@ pub(super) fn main_menu(p: &mut ChildSpawnerCommands, art: &Art, prof: &Prof, mu
                 kit::tile(r, art, Action::Go(AppState::Info), 7, "book", tr(l, "menu.nasa"), 140.0, kit::C_PANEL);
                 kit::tile(r, art, Action::Go(AppState::Settings), 8, "gear", tr(l, "menu.settings"), 140.0, kit::C_PANEL);
             });
-            c.spawn(kit::row(12.0)).with_children(|r| {
-                kit::tile(r, art, Action::Go(AppState::Encyclopedia), 13, "planet", tr(l, "menu.encyclopedia"), 200.0, Color::srgb(0.3, 0.35, 0.7));
-            });
+            if !cfg!(target_arch = "wasm32") {
+                c.spawn(kit::row(12.0)).with_children(|r| {
+                    kit::tile(r, art, Action::Go(AppState::Encyclopedia), 13, "planet", tr(l, "menu.encyclopedia"), 200.0, Color::srgb(0.3, 0.35, 0.7));
+                });
+            }
             c.spawn(kit::row(8.0)).with_children(|r| {
                 kit::button(r, art, Action::ToggleLang, 9, "globe", prof.0.lang.code(), false);
                 kit::button(r, art, Action::ToggleSound, 10, if prof.0.sound { "sound" } else { "mute" }, "", false);
                 kit::button(r, art, Action::ToggleMusic, 11, if music { "s_music" } else { "mute" }, "", false);
-                kit::button(r, art, Action::Quit, 12, "exit", "", false);
+                if !cfg!(target_arch = "wasm32") {
+                    kit::button(r, art, Action::Quit, 12, "exit", "", false);
+                }
             });
         });
         row.spawn(kit::col(14.0)).insert(Node { flex_direction: FlexDirection::Column, row_gap: Val::Px(12.0), align_items: AlignItems::Center, ..default() }).with_children(|c| {

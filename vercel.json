@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "bash web/install.sh",
+  "buildCommand": "bash web/build.sh",
+  "outputDirectory": "dist"
+}

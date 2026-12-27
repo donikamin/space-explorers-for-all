@@ -296,6 +296,10 @@ impl Sim {
 
 // ------------------------------------------------------------------ files
 
+#[cfg(target_arch = "wasm32")]
+const KEY: &str = "space_explorers_mission";
+
+#[cfg(not(target_arch = "wasm32"))]
 fn path() -> PathBuf {
     if let Some(p) = std::env::var_os("JA_SAVE") {
         return p.into();
@@ -310,7 +314,10 @@ fn enabled() -> bool {
 }
 
 pub fn load() -> Option<Recording> {
+    #[cfg(not(target_arch = "wasm32"))]
     let s = std::fs::read_to_string(path()).ok()?;
+    #[cfg(target_arch = "wasm32")]
+    let s = ja_core::platform::storage::get(KEY)?;
     let r: Recording = serde_json::from_str(&s).ok()?;
     (r.version == VERSION).then_some(r)
 }
@@ -320,14 +327,22 @@ pub fn write(sim: &Sim) -> bool {
         return false;
     }
     let Ok(s) = serde_json::to_string(&sim.1) else { return false };
+    #[cfg(target_arch = "wasm32")]
+    return ja_core::platform::storage::set(KEY, &s);
     // write to a temp file first so a crash never leaves a half-written save
-    let tmp = path().with_extension("json.tmp");
-    std::fs::write(&tmp, s).is_ok() && std::fs::rename(&tmp, path()).is_ok()
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let tmp = path().with_extension("json.tmp");
+        std::fs::write(&tmp, s).is_ok() && std::fs::rename(&tmp, path()).is_ok()
+    }
 }
 
 fn delete() {
     if enabled() {
+        #[cfg(not(target_arch = "wasm32"))]
         let _ = std::fs::remove_file(path());
+        #[cfg(target_arch = "wasm32")]
+        ja_core::platform::storage::remove(KEY);
     }
 }
 

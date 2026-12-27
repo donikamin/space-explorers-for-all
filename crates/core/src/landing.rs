@@ -392,7 +392,8 @@ fn pick_pad(boulders: &[Boulders], near: f32) -> (f32, f32) {
         }
         // a pad no wider than 120 m, as close to `near` as the gap allows
         let w = (b - a).min(120.0);
-        let c = near.clamp(a + w * 0.5, b - w * 0.5);
+        // not `clamp`: in a gap exactly `w` wide, rounding can put min a hair above max, and clamp panics
+        let c = near.max(a + w * 0.5).min(b - w * 0.5);
         let d = (c - near).abs();
         if best.map_or(true, |x| d < x.2) {
             best = Some((c - w * 0.5, c + w * 0.5, d));
