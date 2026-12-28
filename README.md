@@ -1,67 +1,4 @@
-# 🌙 Moon Day / Лунный день
-
-**A space game for people whom usual games leave out**, for example players with cerebral palsy or Down syndrome.
-
-**Play:** https://space-explorers-for-all.vercel.app (computer, tablet or phone, nothing to install)
-
-![Main screen](docs/moonday/home.jpg)
-
-| | |
-|---|---|
-| ![Choosing with two pictures](docs/moonday/wash.jpg) | ![Noticing how a friend feels](docs/moonday/friend.jpg) |
-
-This is a separate version of [SPACE EXPLORERS](https://github.com/Nurzhandy/NasaSpaceApp) by Team MilkyWay Kazakhstan. The original repository is not changed by anything here. The original game is still inside, behind the button “Full game”.
-
-## What it is
-
-Seven short parts of one ordinary day that ends on the Moon: wash hands, have breakfast, get dressed, start the rocket, help a sad friend, call for help, land. One question at a time, large pictures, a voice that reads everything aloud.
-
-**What it is for:** practising the order of everyday actions, naming feelings, asking for help, making a choice. Playing alone, without a helper’s hand on the mouse, also matters.
-
-## What makes it accessible
-
-| Difficulty | What the game does |
-|---|---|
-| Hard to aim or to move the hands | **One button:** a frame moves over the pictures, any key, tap, gamepad or accessibility switch chooses |
-| Hands cannot be used | **Rest the pointer** on a picture for 1.5 s: made for eye trackers and head mice that move the pointer |
-| Tremor, double presses | Extra presses within 0.65 s are ignored; optionally a button has to be held |
-| Hard to read | Every question and answer is spoken; short sentences; a picture on every button |
-| Hard to follow many things | One question per screen, 2 pictures (3 if wanted), the whole day shown as a row of pictures |
-| A mistake feels bad | No losing, no score, no timer. The game explains what the picture is, then marks the right one |
-| Needs a rest | Nothing goes on until the player presses “Next”; leaving keeps the place |
-| Motion or light is unpleasant | Nothing flashes; “Less motion” in the settings; follows the system setting |
-
-Russian, English and Kazakh (Kazakh still needs a check by a native speaker). The voice is the one built into the device; if there is none for the chosen language, the settings say so.
-
-No accounts and no data leaves the device: settings and the list of finished parts stay in the browser.
-
-## Honest limits
-
-- **Not tested yet with players, parents, special teachers or doctors.** That is the most important next step.
-- It is not treatment or diagnosis. Cerebral palsy and Down syndrome are different: cerebral palsy affects movement, and many people with it need no simplified content at all, only other controls.
-- One-button and pointer modes were checked with a keyboard and a simulated pointer, not with a real switch or eye tracker.
-- The full game is not adapted: it still needs WASD and reading.
-
-## What it is based on
-
-- [Game accessibility guidelines](https://gameaccessibilityguidelines.com/full-list/): simple controls that work with switches and eye tracking.
-- [da Cruz Netto et al., 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7035352/): 30 children with Down syndrome; the group that used a playful virtual environment about daily routines remembered them better than the control group.
-- [Duffy & Wishart, 1994](https://doi.org/10.3104/reports.30): teaching without errors helped children with Down syndrome learn and remember a task, but the skill did not carry over to a new task. So the page for adults asks to repeat every part in real life.
-
-## Files
-
-- `web/index.html`, `style.css`, `app.js`: the game, plain files without a build step
-- `web/text.js`: all words in three languages
-- `web/art.js`: all pictures, drawn in code
-- `web/full.html`, `web/build.sh`: the full game in the browser (Rust to WebAssembly)
-
-Try the simple game locally: copy `web/*` and `assets` into one folder and run `python -m http.server` there.
-
-The new game was written with Claude Code (Anthropic).
-
----
-
-# The original README: SPACE EXPLORERS
+# 🚀 SPACE EXPLORERS
 
 **NASA Space Apps Challenge 2026 — “Build a Junior Astronaut Mission Trainer”**
 
@@ -82,9 +19,11 @@ SPACE EXPLORERS is an interactive educational game that introduces kids aged 7�
 
 No Rust and no setup needed — download the game for your computer, unzip it, double-click:
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Nurzhandy/NasaSpaceApp/releases/latest/download/SPACE-EXPLORERS-windows.zip)
-[![Download for macOS](https://img.shields.io/badge/Download-macOS-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Nurzhandy/NasaSpaceApp/releases/latest/download/SPACE-EXPLORERS-macos.zip)
-[![Download for Linux](https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/Nurzhandy/NasaSpaceApp/releases/latest/download/SPACE-EXPLORERS-linux.tar.gz)
+**Play in the browser, nothing to install:** https://space-explorers-for-all.vercel.app
+
+[![Download for Windows](https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/donikamin/space-explorers-for-all/releases/latest/download/SPACE-EXPLORERS-windows.zip)
+[![Download for macOS](https://img.shields.io/badge/Download-macOS-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/donikamin/space-explorers-for-all/releases/latest/download/SPACE-EXPLORERS-macos.zip)
+[![Download for Linux](https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/donikamin/space-explorers-for-all/releases/latest/download/SPACE-EXPLORERS-linux.tar.gz)
 
 | Computer | How to start |
 |---|---|
@@ -92,7 +31,7 @@ No Rust and no setup needed — download the game for your computer, unzip it, d
 | **macOS 11+** (Intel and Apple Silicon) | Unzip → **right-click SPACE EXPLORERS.app → Open → Open**. On macOS 15+: try to open it once, then **System Settings → Privacy & Security → Open Anyway**. |
 | **Linux** (x86_64) | `tar xzf SPACE-EXPLORERS-linux.tar.gz && ./SPACE-EXPLORERS/space-explorers` |
 
-The app is not signed with a paid developer certificate, so the system asks once before the first launch. All versions: [Releases](https://github.com/Nurzhandy/NasaSpaceApp/releases).
+The app is not signed with a paid developer certificate, so the system asks once before the first launch. All versions: [Releases](https://github.com/donikamin/space-explorers-for-all/releases).
 
 ## 🛠 Run from source
 

@@ -13,8 +13,6 @@ ls -l dist
 if timeout 600 .tools/bin/wasm-opt -Os --all-features dist/game_bg.wasm -o dist/opt.wasm; then mv dist/opt.wasm dist/game_bg.wasm; else rm -f dist/opt.wasm; echo "wasm-opt skipped"; fi
 cp -r assets dist/assets
 rm -rf dist/assets/content
-sed "s/__WASM_SIZE__/$(stat -c %s dist/game_bg.wasm)/" web/full.html > dist/full.html
-# the simple mission: plain files, no build step
-cp web/index.html web/style.css web/app.js web/art.js web/text.js dist/
+sed "s/__WASM_SIZE__/$(stat -c %s dist/game_bg.wasm)/" web/index.html > dist/index.html
 cp docs/presentation/img/20_menu.jpg dist/cover.jpg
 ls -l dist

@@ -2,20 +2,63 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#141b3d">
-<title>Лунный день: игра для всех</title>
-<meta name="description" content="Простая игра про космос с голосом, крупными картинками и управлением одной кнопкой.">
+<title>SPACE EXPLORERS</title>
 <link rel="icon" href="assets/icons/rocket.png">
-<link rel="preload" href="assets/fonts/PTSans-Bold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css">
+<style>
+@font-face{font-family:Russo;src:url(assets/fonts/RussoOne-Regular.ttf)}
+@font-face{font-family:PT;src:url(assets/fonts/PTSans-Bold.ttf)}
+html,body{margin:0;height:100%;overflow:hidden;background:#080817;color:#fff;font-family:PT,sans-serif}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+#game{display:block;outline:none;touch-action:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:#080817}
+#load img{width:96px;image-rendering:pixelated}
+h1{font:400 clamp(30px,6vw,56px)/1 Russo,sans-serif;color:#ffa63d;margin:0}
+#bar{width:min(420px,80vw);height:16px;border:3px solid #6670ab;border-radius:8px;overflow:hidden}
+#fill{height:100%;width:0;background:#2fa36b}
+p{margin:0;font-size:18px;color:#b4bbe6;max-width:34em}
+</style>
 </head>
 <body>
-<div id="art"></div>
-<main id="app"></main>
-<p id="live" class="sr" role="status" aria-live="polite"></p>
-<noscript>Включите JavaScript, чтобы играть.</noscript>
-<script type="module" src="app.js"></script>
+<div id="stage"><canvas id="game" tabindex="0"></canvas></div>
+<div id="load">
+  <img src="assets/icons/astronaut.png" alt="">
+  <h1>SPACE EXPLORERS</h1>
+  <div id="bar"><div id="fill"></div></div>
+  <p id="msg" role="status">Загружаем игру…</p>
+  <p>WASD: ходить. E: действие. Tab: энергия. B: строить. Esc: пауза.</p>
+</div>
+<script type="module">
+const $ = id => document.getElementById(id);
+// The game is drawn for a 1280×760 window: scale the page, not the game, so the menus always fit.
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 760), s = $('stage').style;
+  s.width = innerWidth / k + 'px'; s.height = innerHeight / k + 'px'; s.transform = `scale(${k})`;
+}
+fit(); addEventListener('resize', fit);
+
+// Browsers keep sound off until the first click or key press.
+const audio = [], Real = window.AudioContext;
+if (Real) window.AudioContext = class extends Real { constructor(...a) { super(...a); audio.push(this); } };
+const wake = () => audio.forEach(c => c.state === 'suspended' && c.resume());
+['pointerdown', 'keydown', 'touchend'].forEach(e => addEventListener(e, wake, true));
+
+const fail = e => { console.error(e); $('load').style.display = 'flex'; $('msg').textContent = 'Игра не запустилась. Обнови страницу или открой её в свежем Chrome на компьютере.'; };
+try {
+  const total = __WASM_SIZE__;
+  const [{ default: init }, res] = await Promise.all([import('./game.js'), fetch('game_bg.wasm')]);
+  if (!res.ok) throw new Error('wasm ' + res.status);
+  let got = 0;
+  const body = res.body.pipeThrough(new TransformStream({ transform(c, out) {
+    got += c.length; const p = Math.min(100, Math.round(got / total * 100));
+    $('fill').style.width = p + '%'; $('msg').textContent = p < 100 ? `Загружаем игру… ${p}%` : 'Запускаем…';
+    out.enqueue(c);
+  } }));
+  const started = init({ module_or_path: new Response(body, { headers: { 'content-type': 'application/wasm' } }) });
+  await started.catch(e => { if (!String(e).includes('control flow')) throw e; }); // winit leaves main() this way
+  $('load').style.display = 'none'; $('game').focus();
+} catch (e) { fail(e); }
+</script>
 </body>
 </html>
